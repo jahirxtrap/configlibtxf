@@ -261,7 +261,7 @@ public class TXFConfigClient extends TXFConfig {
             var tabNavigation = MenuTabBar.builder(new TabManager(a -> {
                     }, a -> {
                     }), this.width)
-                    .addTabs(new GridLayoutTab(this.title)).build();
+                    .addTab(this.title, new GridLayoutTab()).build();
             tabNavigation.selectTab(0, false);
             tabNavigation.arrangeElements(this.width);
             this.addRenderableWidget(tabNavigation);
@@ -289,10 +289,10 @@ public class TXFConfigClient extends TXFConfig {
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-            super.extractRenderState(context, mouseX, mouseY, delta);
+        public void extractRenderState(GuiGraphicsExtractor context) {
+            super.extractRenderState(context);
             extractMenuBackgroundTexture(context, MENU_BACKGROUND, 0, 24, 0, 0, this.width, 7);
-            this.list.extractRenderState(context, mouseX, mouseY, delta);
+            this.list.extractRenderState(context);
         }
 
         @Override
@@ -319,13 +319,15 @@ public class TXFConfigClient extends TXFConfig {
                         else name = tabId.substring(0, 1).toUpperCase() + tabId.substring(1).toLowerCase();
                     }
                     if (!tabs.containsKey(name)) {
-                        Tab tab = new GridLayoutTab(Component.translatable(name));
+                        Tab tab = new GridLayoutTab();
                         e.tab = tab;
                         tabs.put(name, tab);
                     } else e.tab = tabs.get(name);
                 }
             }
-            tabNavigation = MenuTabBar.builder(tabManager, this.width).addTabs(tabs.values().toArray(new Tab[0])).build();
+            MenuTabBar.Builder tabBuilder = MenuTabBar.builder(tabManager, this.width);
+            tabs.forEach((name, tab) -> tabBuilder.addTab(Component.translatable(name), tab));
+            tabNavigation = tabBuilder.build();
             tabNavigation.selectTab(0, false);
             tabNavigation.arrangeElements(this.width);
             prevTab = tabManager.getCurrentTab();
@@ -582,7 +584,7 @@ public class TXFConfigClient extends TXFConfig {
                                 list.clear();
                                 fillList();
                             })).bounds(width - 185, 0, 150, 20).build();
-                            widget.visible = false;
+                            widget.setVisible(false);
                             widget.active = false;
                         }
                         if (info.field.getType() != List.class)
@@ -723,10 +725,10 @@ public class TXFConfigClient extends TXFConfig {
         }
 
         @Override
-        public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-            super.extractRenderState(context, mouseX, mouseY, delta);
+        public void extractRenderState(GuiGraphicsExtractor context) {
+            super.extractRenderState(context);
             extractMenuBackgroundTexture(context, MENU_BACKGROUND, 0, 24, 0, 0, this.width, 7);
-            this.list.extractRenderState(context, mouseX, mouseY, delta);
+            this.list.extractRenderState(context);
             if (this.list != null) for (ButtonEntry entry : this.list.children())
                 if (entry.buttons != null && entry.buttons.size() > 2)
                     if (entry.buttons.get(2) instanceof ItemField widget && widget.dynamic)
@@ -773,10 +775,10 @@ public class TXFConfigClient extends TXFConfig {
             if (info != null) this.centered = info.centered;
         }
 
-        public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+        public void extractContent(GuiGraphicsExtractor context, boolean hovered) {
             buttons.forEach(b -> {
                 b.setY(this.getY());
-                b.extractRenderState(context, mouseX, mouseY, tickDelta);
+                b.extractRenderState(context);
             });
             if (text != null && !text.getString().isEmpty()) {
                 int wrappedY = this.getY();
@@ -840,8 +842,8 @@ public class TXFConfigClient extends TXFConfig {
         }
 
         @Override
-        public void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-            super.extractWidgetRenderState(context, mouseX, mouseY, delta);
+        public void extractWidgetRenderState(GuiGraphicsExtractor context) {
+            super.extractWidgetRenderState(context);
             if (this.isHovered()) context.requestCursor(CursorTypes.ARROW);
             if (item != null) {
                 Identifier r = Identifier.tryParse(item);
