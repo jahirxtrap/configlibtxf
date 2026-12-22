@@ -35,7 +35,7 @@ jobs:
 
       - name: Download javadoc-md-tool
         env:
-          GH_TOKEN: ${{ vars.JAVADOC_MD_TOKEN }}
+          GH_TOKEN: ${{ secrets.JAVADOC_MD_TOKEN }}
         run: |
           gh release download --repo jahirxtrap/javadoc-md-tool \
             --pattern 'javadoc-md-tool-*.tgz' -O tool.tgz
